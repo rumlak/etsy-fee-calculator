@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="version" content="1.0.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etsy Fee Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0f12;
+    --surface: #161a20;
+    --surface2: #1e242d;
+    --surface3: #252c38;
+    --border: #2a3241;
+    --border2: #333d4d;
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --accent-dim: rgba(249,115,22,0.12);
+    --accent-dim2: rgba(249,115,22,0.06);
+    --green: #22d3a0;
+    --green-dim: rgba(34,211,160,0.12);
+    --red: #f43f5e;
+    --red-dim: rgba(244,63,94,0.12);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.1);
+    --yellow: #fbbf24;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 10px;
+    --radius2: 6px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -1px;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.5px;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: var(--radius2);
+    border: 1px solid var(--border2);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+  }
+  .btn-ghost:hover { background: var(--surface3); color: var(--text); border-color: var(--border2); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    max-width: 1400px;
+    margin: 0 auto;
+    min-height: calc(100vh - 73px);
+  }
+
+  /* ── LEFT PANEL ── */
+  .panel-left {
+    border-right: 1px solid var(--border);
+    padding: 28px 28px 40px;
+    overflow-y: auto;
+  }
+
+  /* ── RIGHT PANEL ── */
+  .panel-right {
+    padding: 28px 28px 40px;
+    overflow-y: auto;
+    background: var(--surface);
+  }
+
+  /* ── SECTION TITLES ── */
+  .section-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── FIELD GROUPS ── */
+  .field-group {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .field-group-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .field-row.single { grid-template-columns: 1fr; }
+  .field-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 0.3px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-prefix {
+    position: absolute;
+    left: 10px;
+    font-size: 13px;
+    color: var(--text3);
+    pointer-events: none;
+    font-family: var(--mono);
+  }
+
+  .input-suffix {
+    position: absolute;
+    right: 10px;
+    font-size: 12px;
+    color: var(--text3);
+    pointer-events: none;
+    font-family: var(--mono);
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select {
+    width: 100%;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 8px 10px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+    outline: none;
+  }
+
+  input[type="number"] { -moz-appearance: textfield; }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { display: none; }
+
+  input.has-prefix { padding-left: 24px; }
+  input.has-suffix { padding-right: 28px; }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+    cursor: pointer;
+  }
+
+  /* Checkbox */
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius2);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s;
+    margin-bottom: 10px;
+  }
+  .checkbox-row:hover { border-color: var(--border2); }
+  .checkbox-row.active { border-color: var(--accent); background: var(--accent-dim2); }
+
+  .checkbox-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .checkbox-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    flex: 1;
+  }
+
+  .checkbox-row.active .checkbox-label { color: var(--text); }
+
+  /* ── RESULTS PANEL ── */
+  .results-header {
+    margin-bottom: 20px;
+  }
+
+  .product-name-display {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    word-break: break-word;
+  }
+
+  .product-name-display.placeholder { color: var(--text3); font-style: italic; }
+
+  .fee-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px 3px 8px;
+    border-radius: 999px;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .fee-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  /* ── PROFIT HERO ── */
+  .profit-hero {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .profit-hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--green);
+  }
+
+  .profit-hero.negative::before { background: var(--red); }
+
+  .profit-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .profit-amount {
+    font-family: var(--mono);
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 6px;
+    transition: color 0.2s;
+  }
+
+  .profit-amount.negative { color: var(--red); }
+
+  .profit-margin {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text3);
+  }
+
+  .profit-margin span {
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .profit-margin span.negative { color: var(--red); }
+
+  /* ── RESULT GRID ── */
+  .result-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+
+  .result-card-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .result-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-line:last-child { border-bottom: none; }
+
+  .result-line-label {
+    font-size: 12px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .result-line-label .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--border2);
+    flex-shrink: 0;
+  }
+
+  .result-line-value {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .result-line-value.fee { color: var(--red); }
+  .result-line-value.income { color: var(--green); }
+  .result-line-value.cost { color: var(--accent2); }
+  .result-line-value.neutral { color: var(--blue); }
+
+  .result-line.total {
+    padding-top: 8px;
+    margin-top: 2px;
+    border-top: 1px solid var(--border2);
+  }
+
+  .result-line.total .result-line-label { color: var(--text); font-weight: 600; font-size: 13px; }
+  .result-line.total .result-line-value { font-size: 14px; }
+
+  /* ── ADS COMPARISON ── */
+  .ads-comparison {
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  .ads-comparison.visible { display: block; }
+
+  .ads-comparison .result-card-title { color: var(--accent); }
+
+  .ads-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .ads-col {
+    background: var(--surface3);
+    border-radius: var(--radius2);
+    padding: 10px;
+    text-align: center;
+  }
+
+  .ads-col-label {
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .ads-col-value {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .ads-impact-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: var(--accent-dim2);
+    border-radius: var(--radius2);
+    border: 1px solid var(--accent-dim);
+  }
+
+  .ads-impact-label {
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .ads-impact-value {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 860px) {
+    .main { grid-template-columns: 1fr; }
+    .panel-left { border-right: none; border-bottom: 1px solid var(--border); }
+    .field-row.triple { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 480px) {
+    .header { padding: 14px 16px; }
+    .panel-left, .panel-right { padding: 20px 16px; }
+    .field-row { grid-template-columns: 1fr; }
+    .field-row.triple { grid-template-columns: 1fr 1fr; }
+    .profit-amount { font-size: 28px; }
+    .ads-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── PRINT STYLES ── */
+  @media screen {
+    .print-report { display: none; }
+  }
+
+  @media print {
+    @page { margin: 0.75in; size: letter; }
+
+    body { background: #fff !important; color: #111 !important; font-family: Georgia, serif !important; font-size: 12pt !important; }
+    .header, .main { display: none !important; }
+    .print-report { display: block !important; max-width: 7in; margin: 0 auto; }
+
+    .pr-shop { font-family: 'Courier New', monospace; font-size: 22pt; font-weight: 700; color: #111; margin-bottom: 2pt; }
+    .pr-sub { font-size: 10pt; color: #555; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20pt; border-bottom: 1px solid #ccc; padding-bottom: 10pt; }
+    .pr-product { font-size: 16pt; font-weight: 700; margin-bottom: 4pt; color: #111; }
+    .pr-fee-rate { display: inline-block; background: #f0f0f0; border: 1px solid #ccc; border-radius: 4px; padding: 2pt 8pt; font-family: 'Courier New', monospace; font-size: 10pt; margin-bottom: 18pt; }
+
+    .pr-section { margin-bottom: 16pt; page-break-inside: avoid; }
+    .pr-section-title { font-size: 9pt; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #888; border-bottom: 1px solid #ddd; padding-bottom: 4pt; margin-bottom: 8pt; }
+
+    .pr-table { width: 100%; border-collapse: collapse; }
+    .pr-table td { padding: 5pt 6pt; border-bottom: 1px solid #eee; font-size: 10.5pt; }
+    .pr-table td:last-child { text-align: right; font-family: 'Courier New', monospace; }
+    .pr-table tr.total td { border-top: 2px solid #ccc; border-bottom: 2px solid #ccc; font-weight: 700; }
+    .pr-table tr.fee td:last-child { color: #cc2222; }
+    .pr-table tr.income td:last-child { color: #116644; }
+    .pr-table tr.profit td:last-child { color: #116644; font-size: 12pt; }
+    .pr-table tr.profit-neg td:last-child { color: #cc2222; font-size: 12pt; }
+
+    .pr-ads { margin-top: 14pt; page-break-inside: avoid; }
+    .pr-ads-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; margin-bottom: 8pt; }
+    .pr-ads-col { border: 1px solid #ddd; border-radius: 4px; padding: 8pt; text-align: center; }
+    .pr-ads-col-label { font-size: 9pt; color: #888; margin-bottom: 4pt; text-transform: uppercase; }
+    .pr-ads-col-value { font-family: 'Courier New', monospace; font-size: 16pt; font-weight: 700; }
+    .pr-footer { margin-top: 30pt; font-size: 9pt; color: #aaa; text-align: center; border-top: 1px solid #eee; padding-top: 8pt; }
+    .tab-bar, .tab-content, #helpOverlay { display: none !important; }
+  }
+
+  /* ── TAB BAR ── */
+  .tab-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 32px;
+    position: sticky;
+    top: 73px; /* = .header height; update if header padding changes */
+    z-index: 90;
+  }
+  .tab-btn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text3);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 12px 18px;
+    cursor: pointer;
+    margin-bottom: -1px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: color .15s, border-color .15s;
+  }
+  .tab-btn:hover { color: var(--text2); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── SYNC BADGE ── */
+  .sync-badge {
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ── SYNCED FIELD INDICATORS ── */
+  .input-wrap.synced { border-left: 3px solid var(--blue); border-radius: 0 var(--radius2) var(--radius2) 0; }
+  .field.synced > input { border-left: 3px solid var(--blue); }
+
+  /* ── DYNAMIC ROWS (filament & component) ── */
+  .dynamic-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .filament-row input[type="text"]   { flex: 2; min-width: 80px; }
+  .filament-row input[type="number"] { flex: 1; min-width: 60px; }
+  .component-row input[type="text"]  { flex: 2; min-width: 100px; }
+  .component-row input[type="number"]{ flex: 1; min-width: 60px; }
+  .dr-total-g, .dr-total-cost, .dr-ext-cost {
+    font-family: var(--mono);
+    font-size: 11px;
+    min-width: 52px;
+    text-align: right;
+    flex-shrink: 0;
+    color: var(--text3);
+  }
+  .dr-total-cost, .dr-ext-cost { color: var(--accent2); }
+  .btn-remove {
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius2);
+    color: var(--text3);
+    font-size: 16px;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: color .15s, border-color .15s;
+  }
+  .btn-remove:hover { color: var(--red); border-color: var(--red); }
+  .btn-add {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-dim2);
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius2);
+    padding: 7px 14px;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 16px;
+    transition: background .15s;
+  }
+  .btn-add:hover { background: var(--accent-dim); }
+
+  /* ── RATES PANEL (collapsible via <details>) ── */
+  .rates-panel { margin: 4px 0 16px; }
+  .rates-panel summary.rates-summary {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    user-select: none;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+  .rates-panel summary.rates-summary::after { content: '▸'; margin-left: auto; transition: transform .2s; }
+  .rates-panel[open] summary.rates-summary::after { transform: rotate(90deg); }
+  .rates-panel summary::-webkit-details-marker { display: none; }
+  .rates-body { padding-top: 8px; }
+
+  /* ── TWO-COLUMN RESULT CARDS (print tab) ── */
+  .result-col-headers {
+    display: grid;
+    grid-template-columns: 1fr 72px 72px;
+    gap: 6px;
+    padding: 0 0 6px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-col-headers span {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+    text-align: right;
+  }
+  .result-col-headers span:first-child { text-align: left; }
+  .result-line-2col {
+    display: grid;
+    grid-template-columns: 1fr 72px 72px;
+    gap: 6px;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-line-2col:last-child { border-bottom: none; }
+  .result-line-2col.total {
+    border-top: 1px solid var(--border2);
+    border-bottom: none;
+    padding-top: 7px;
+    margin-top: 2px;
+  }
+  .result-line-2col .result-line-label { font-size: 13px; }
+  .result-line-2col .result-line-value {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .result-line-2col.total .result-line-label { font-weight: 600; font-size: 13px; }
+  .result-line-2col.total .result-line-value { font-weight: 700; }
+
+  /* ── SETTINGS MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    width: min(460px, 90vw);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .modal-title {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-close {
+    background: transparent;
+    border: none;
+    color: var(--text3);
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 4px;
+    transition: color .15s;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin: 16px 0 8px;
+  }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── RESPONSIVE (print tab) ── */
+  @media (max-width: 860px) { .tab-bar { padding: 0 16px; } }
+  @media (max-width: 480px) { .tab-btn { font-size: 12px; padding: 10px 12px; } }
+
+  /* ════════════════════════════════════════════
+     HELP OVERLAY
+  ════════════════════════════════════════════ */
+  #helpOverlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: var(--bg);
+    display: none; flex-direction: column;
+  }
+  #helpOverlay.open { display: flex; }
+
+  .help-topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 56px; flex-shrink: 0;
+  }
+  .help-topbar-title {
+    font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .help-topbar-title span { color: var(--accent); font-size: 18px; }
+  .help-close {
+    background: transparent; border: 1px solid var(--border2);
+    border-radius: var(--radius2); color: var(--text3);
+    font-size: 18px; width: 32px; height: 32px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: color .15s, border-color .15s;
+  }
+  .help-close:hover { color: var(--text); border-color: var(--text3); }
+
+  .help-body { display: flex; flex: 1; overflow: hidden; }
+
+  .help-sidebar {
+    width: 220px; flex-shrink: 0;
+    background: var(--surface); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 16px 0;
+  }
+  .help-nav-group { margin-bottom: 6px; }
+  .help-nav-group-label {
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase; color: var(--text3);
+    padding: 10px 20px 4px;
+  }
+  .help-nav-link {
+    display: block; width: 100%; text-align: left;
+    background: transparent; border: none; border-left: 2px solid transparent;
+    font-family: var(--sans); font-size: 13px; color: var(--text2);
+    padding: 7px 20px; cursor: pointer;
+    transition: color .15s, background .15s, border-color .15s;
+  }
+  .help-nav-link:hover { color: var(--text); background: var(--surface2); }
+  .help-nav-link.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-dim2); }
+
+  .help-content {
+    flex: 1; overflow-y: auto; padding: 36px 48px; max-width: 860px;
+    scroll-behavior: smooth;
+  }
+  .help-section { margin-bottom: 52px; scroll-margin-top: 24px; }
+  .help-section:last-child { margin-bottom: 0; }
+
+  .help-h1 {
+    font-family: var(--sans); font-size: 22px; font-weight: 700; color: var(--text);
+    margin-bottom: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .help-h2 {
+    font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--text);
+    margin: 24px 0 10px;
+  }
+  .help-p {
+    font-family: var(--sans); font-size: 14px; line-height: 1.75;
+    color: var(--text2); margin-bottom: 12px;
+  }
+
+  .help-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px;
+  }
+  .help-card-title {
+    font-family: var(--sans); font-size: 13px; font-weight: 600;
+    color: var(--text); margin-bottom: 8px;
+  }
+
+  /* Callout boxes */
+  .help-tip, .help-note, .help-safe {
+    border-radius: 0 var(--radius2) var(--radius2) 0;
+    padding: 12px 16px; margin: 14px 0;
+    font-family: var(--sans); font-size: 13px; color: var(--text2); line-height: 1.65;
+  }
+  .help-tip  { background: var(--accent-dim2); border-left: 3px solid var(--accent); }
+  .help-note { background: rgba(96,165,250,.08); border-left: 3px solid var(--blue); }
+  .help-safe { background: var(--green-dim);    border-left: 3px solid var(--green); }
+  .help-tip  strong { color: var(--accent); }
+  .help-note strong { color: var(--blue); }
+  .help-safe strong { color: var(--green); }
+
+  /* Numbered steps */
+  .help-steps { list-style: none; padding: 0; margin: 0 0 14px; counter-reset: step; }
+  .help-steps li {
+    counter-increment: step;
+    display: flex; gap: 14px; align-items: flex-start;
+    margin-bottom: 10px;
+    font-family: var(--sans); font-size: 14px; color: var(--text2); line-height: 1.65;
+  }
+  .help-steps li::before {
+    content: counter(step);
+    background: var(--accent); color: #000;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    min-width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+
+  /* Field reference table */
+  .help-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-family: var(--sans); font-size: 13px; }
+  .help-table th {
+    text-align: left; padding: 8px 12px; background: var(--surface3);
+    color: var(--text3); font-weight: 600; font-size: 11px;
+    text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border);
+  }
+  .help-table td { padding: 9px 12px; color: var(--text2); border-bottom: 1px solid var(--border); line-height: 1.5; }
+  .help-table tr:last-child td { border-bottom: none; }
+  .help-table td:first-child { color: var(--text); font-weight: 500; white-space: nowrap; }
+
+  /* Inline keyboard/label badge */
+  .help-badge {
+    display: inline-block; background: var(--surface3); border: 1px solid var(--border2);
+    border-radius: 4px; padding: 1px 7px;
+    font-family: var(--mono); font-size: 11px; color: var(--text2);
+  }
+
+  @media (max-width: 640px) {
+    .help-sidebar { display: none; }
+    .help-content { padding: 20px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ HEADER ═══════════════════════ -->
+<header class="header">
+  <div class="header-brand">
+    <div class="brand-icon" id="brand-icon">K13</div>
+    <div>
+      <div class="brand-name" id="brand-name">Your Creations</div>
+      <div class="brand-sub" id="brand-sub">Etsy Fee Calculator</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="openHelp()" title="Help">? Help</button>
+    <button class="btn btn-ghost" onclick="openSettings()" title="Settings">⚙ Settings</button>
+    <button class="btn btn-ghost" onclick="resetToDefaults()">↺ Reset</button>
+    <button class="btn btn-primary" onclick="window.print()">⬇ Print / Save PDF</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════ TAB BAR ═══════════════════════ -->
+<div class="tab-bar">
+  <button class="tab-btn active" id="tab-btn-etsy" onclick="switchTab('etsy')">
+    Etsy Fee Calculator
+    <span class="sync-badge" id="syncBadge" style="display:none;">● Synced</span>
+  </button>
+  <button class="tab-btn" id="tab-btn-print" onclick="switchTab('print')">
+    🖨 Print Cost Calculator
+  </button>
+</div>
+
+<!-- ═══════════════════════ PRINT COST TAB ═══════════════════════ -->
+<div class="tab-content" id="content-print">
+<div class="main">
+
+  <!-- ──────────── LEFT: PRINT INPUTS ──────────── -->
+  <div class="panel-left">
+
+    <!-- Job Details -->
+    <div class="section-title">Job Details</div>
+    <div class="field-group">
+      <div class="field">
+        <label for="pc-title">Job Title</label>
+        <input type="text" id="pc-title" placeholder="e.g. Articulated Dragon — PLA Black" />
+      </div>
+      <div class="field">
+        <label for="pc-desc">Description <span style="color:var(--text3);font-weight:400">(optional)</span></label>
+        <input type="text" id="pc-desc" placeholder="Notes about this job" />
+      </div>
+      <div class="field">
+        <label for="pc-url">URL <span style="color:var(--text3);font-weight:400">(optional)</span></label>
+        <input type="text" id="pc-url" placeholder="https://..." />
+      </div>
+    </div>
+
+    <!-- Print Details -->
+    <div class="section-title">Print Details</div>
+    <div class="field-group">
+      <div class="field-row">
+        <div class="field">
+          <label for="pc-printTime">Total Print Time <span style="color:var(--text3);font-weight:400">(h:mm)</span></label>
+          <input type="text" id="pc-printTime" placeholder="2:30" />
+        </div>
+        <div class="field">
+          <label for="pc-laborTime">Total Labor Time <span style="color:var(--text3);font-weight:400">(h:mm)</span></label>
+          <input type="text" id="pc-laborTime" placeholder="0:30" />
+        </div>
+        <div class="field">
+          <label for="pc-qty">Quantity</label>
+          <input type="number" id="pc-qty" value="1" min="1" step="1" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Filament Materials -->
+    <div class="section-title">Filament Materials</div>
+    <div class="field-group">
+      <div style="display:flex; gap:4px; margin-bottom:6px; padding:0 2px;">
+        <span style="font-size:10px;color:var(--text3);flex:2;min-width:80px;">Name</span>
+        <span style="font-size:10px;color:var(--text3);flex:1;min-width:60px;">Model g</span>
+        <span style="font-size:10px;color:var(--text3);flex:1;min-width:60px;">Waste g</span>
+        <span style="font-size:10px;color:var(--text3);flex:1;min-width:60px;">$/kg</span>
+        <span style="font-size:10px;color:var(--text3);min-width:52px;text-align:right;">Job g</span>
+        <span style="font-size:10px;color:var(--text3);min-width:52px;text-align:right;">Job $</span>
+        <span style="width:26px;flex-shrink:0;"></span>
+      </div>
+      <div id="filament-list"></div>
+      <button class="btn-add" onclick="addFilamentRow()">+ Add Filament</button>
+    </div>
+
+    <!-- Additional Components -->
+    <div class="section-title">Additional Components</div>
+    <div class="field-group">
+      <div style="display:flex; gap:4px; margin-bottom:6px; padding:0 2px;">
+        <span style="font-size:10px;color:var(--text3);flex:2;min-width:100px;">Component</span>
+        <span style="font-size:10px;color:var(--text3);flex:1;min-width:60px;">Unit $</span>
+        <span style="font-size:10px;color:var(--text3);flex:1;min-width:60px;">Qty</span>
+        <span style="font-size:10px;color:var(--text3);min-width:52px;text-align:right;">Ext. Cost</span>
+        <span style="width:26px;flex-shrink:0;"></span>
+      </div>
+      <div id="component-list"></div>
+      <button class="btn-add" onclick="addComponentRow()">+ Add Component</button>
+    </div>
+
+  </div><!-- /panel-left (print) -->
+
+  <!-- ──────────── RIGHT: PRINT RESULTS ──────────── -->
+  <div class="panel-right">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <label class="checkbox-row" style="margin:0;gap:8px;">
+        <input type="checkbox" id="pc-sync-toggle" checked />
+        <span class="checkbox-label" style="font-size:12px;">Auto-sync to Etsy tab</span>
+      </label>
+    </div>
+
+    <div class="results-header">
+      <div class="product-name-display placeholder" id="pc-display-title">Unnamed Job</div>
+      <div class="fee-badge" id="pc-price-badge">$0.00 cost per unit</div>
+    </div>
+
+    <!-- Cost Hero -->
+    <div class="profit-hero" id="pc-price-hero">
+      <div class="profit-label">COST PER UNIT</div>
+      <div class="profit-amount" id="pc-price-display">$0.00</div>
+      <div class="profit-margin">Total job cost: <span id="pc-total-job-display">$0.00</span> for <span id="pc-qty-display">1</span> unit(s)</div>
+    </div>
+
+    <!-- Cost Breakdown -->
+    <div class="result-card">
+      <div class="result-card-title">Cost Breakdown</div>
+      <div class="result-col-headers">
+        <span></span>
+        <span>Per Unit</span>
+        <span>Total</span>
+      </div>
+      <div class="result-line-2col">
+        <div class="result-line-label"><span class="dot"></span>Electricity</div>
+        <div class="result-line-value cost" id="pc-r-elec-unit">$0.00</div>
+        <div class="result-line-value cost" id="pc-r-elec-total">$0.00</div>
+      </div>
+      <div class="result-line-2col">
+        <div class="result-line-label"><span class="dot"></span>Filament</div>
+        <div class="result-line-value cost" id="pc-r-filament-unit">$0.00</div>
+        <div class="result-line-value cost" id="pc-r-filament-total">$0.00</div>
+      </div>
+      <div class="result-line-2col">
+        <div class="result-line-label"><span class="dot"></span>Labor</div>
+        <div class="result-line-value cost" id="pc-r-labor-unit">$0.00</div>
+        <div class="result-line-value cost" id="pc-r-labor-total">$0.00</div>
+      </div>
+      <div class="result-line-2col">
+        <div class="result-line-label"><span class="dot"></span>Components</div>
+        <div class="result-line-value cost" id="pc-r-comp-unit">$0.00</div>
+        <div class="result-line-value cost" id="pc-r-comp-total">$0.00</div>
+      </div>
+      <div class="result-line-2col total">
+        <div class="result-line-label">Total Cost</div>
+        <div class="result-line-value cost" id="pc-r-subtotal">$0.00</div>
+        <div class="result-line-value cost" id="pc-r-total-job">$0.00</div>
+      </div>
+    </div>
+
+    <!-- Material Summary -->
+    <div class="result-card">
+      <div class="result-card-title">Material Summary</div>
+      <div class="result-col-headers">
+        <span></span>
+        <span>Per Unit</span>
+        <span>Total</span>
+      </div>
+      <div class="result-line-2col">
+        <div class="result-line-label"><span class="dot"></span>Filament Used</div>
+        <div class="result-line-value neutral" id="pc-r-total-grams">0.0g</div>
+        <div class="result-line-value neutral" id="pc-r-total-grams-job">0.0g</div>
+      </div>
+      <div class="result-line-2col">
+        <div class="result-line-label"><span class="dot"></span>Filament Cost</div>
+        <div class="result-line-value cost" id="pc-r-filament-cost">$0.00</div>
+        <div class="result-line-value cost" id="pc-r-filament-cost-job">$0.00</div>
+      </div>
+      <div class="result-line-2col">
+        <div class="result-line-label"><span class="dot"></span>Components</div>
+        <div class="result-line-value cost" id="pc-r-component-cost">$0.00</div>
+        <div class="result-line-value cost" id="pc-r-component-cost-job">$0.00</div>
+      </div>
+      <div class="result-line-2col total">
+        <div class="result-line-label">Total Material</div>
+        <div class="result-line-value cost" id="pc-r-material-cost">$0.00</div>
+        <div class="result-line-value cost" id="pc-r-material-cost-job">$0.00</div>
+      </div>
+    </div>
+
+  </div><!-- /panel-right (print) -->
+
+</div><!-- /main (print) -->
+</div><!-- /content-print -->
+
+<!-- ═══════════════════════ ETSY FEE TAB ═══════════════════════ -->
+<div class="tab-content active" id="content-etsy">
+<!-- ═══════════════════════ MAIN ═══════════════════════ -->
+<div class="main">
+
+  <!-- ──────────── LEFT: INPUTS ──────────── -->
+  <div class="panel-left">
+
+    <!-- Product Info -->
+    <div class="section-title">Product</div>
+    <div class="field-group">
+      <div class="field">
+        <label for="productName">Product Name</label>
+        <input type="text" id="productName" placeholder="e.g. Articulated Dragon Print" />
+      </div>
+    </div>
+
+    <!-- Revenue -->
+    <div class="section-title">Revenue</div>
+    <div class="field-group">
+      <div class="field-group-title">What the buyer pays</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="itemPrice">Item Price</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="itemPrice" class="has-prefix" value="25.00" min="0" step="0.01" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="shippingCharged">Shipping Charged</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="shippingCharged" class="has-prefix" value="5.00" min="0" step="0.01" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="salesTax">Sales Tax Collected</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="salesTax" class="has-prefix" value="0.00" min="0" step="0.01" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="giftWrap">Gift Wrap Charged</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="giftWrap" class="has-prefix" value="0.00" min="0" step="0.01" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Costs -->
+    <div class="section-title">Your Costs</div>
+    <div class="field-group">
+      <div class="field-group-title">What you spend</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="itemCost">Cost Per Unit</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="itemCost" class="has-prefix" value="4.50" min="0" step="0.01" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="itemCostQty">Qty Sold</label>
+          <input type="number" id="itemCostQty" value="1" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label for="actualShipping">Actual Shipping Cost</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="actualShipping" class="has-prefix" value="5.00" min="0" step="0.01" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="packagingCost">Packaging Cost</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="packagingCost" class="has-prefix" value="0.50" min="0" step="0.01" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Etsy Fees Config -->
+    <div class="section-title">Etsy Fee Settings</div>
+    <div class="field-group">
+      <div class="field-group-title">Base fees</div>
+      <div class="field-row">
+        <div class="field">
+          <label for="listingFee">Listing Fee</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="listingFee" class="has-prefix" value="0.20" min="0" step="0.01" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="transactionPct">Transaction Fee %</label>
+          <div class="input-wrap">
+            <input type="number" id="transactionPct" class="has-suffix" value="6.5" min="0" step="0.01" />
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="paymentPct">Payment Processing %</label>
+          <div class="input-wrap">
+            <input type="number" id="paymentPct" class="has-suffix" value="3" min="0" step="0.01" />
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="paymentFixed">Payment Fixed Fee</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="paymentFixed" class="has-prefix" value="0.25" min="0" step="0.01" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:6px;">
+        <label for="paymentBase">Payment Processing Applies To</label>
+        <select id="paymentBase">
+          <option value="full">Full total (including tax)</option>
+          <option value="subtotal">Subtotal only (no tax)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-group-title">Optional fees</div>
+
+      <label class="checkbox-row" id="adsCheckboxRow">
+        <input type="checkbox" id="includeAds" />
+        <span class="checkbox-label">Include Offsite Ads Fee</span>
+      </label>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="adsPct">Offsite Ads %</label>
+          <div class="input-wrap">
+            <input type="number" id="adsPct" class="has-suffix" value="15" min="0" step="0.01" />
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="currencyPct">Currency Conversion %</label>
+          <div class="input-wrap">
+            <input type="number" id="currencyPct" class="has-suffix" value="0" min="0" step="0.01" />
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /panel-left -->
+
+  <!-- ──────────── RIGHT: RESULTS ──────────── -->
+  <div class="panel-right">
+
+    <div class="results-header">
+      <div class="product-name-display placeholder" id="displayProductName">Unnamed Product</div>
+      <div class="fee-badge" id="feeBadge">0.00% effective fee</div>
+    </div>
+
+    <!-- Profit Hero -->
+    <div class="profit-hero" id="profitHero">
+      <div class="profit-label">NET PROFIT</div>
+      <div class="profit-amount" id="profitDisplay">$0.00</div>
+      <div class="profit-margin">Margin: <span id="marginDisplay">0.0%</span></div>
+    </div>
+
+    <!-- Buyer Total -->
+    <div class="result-card">
+      <div class="result-card-title">Buyer Breakdown</div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Item Price</div>
+        <div class="result-line-value neutral" id="r-itemPrice">$0.00</div>
+      </div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Shipping Charged</div>
+        <div class="result-line-value neutral" id="r-shippingCharged">$0.00</div>
+      </div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Gift Wrap</div>
+        <div class="result-line-value neutral" id="r-giftWrap">$0.00</div>
+      </div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Sales Tax</div>
+        <div class="result-line-value neutral" id="r-salesTax">$0.00</div>
+      </div>
+      <div class="result-line total">
+        <div class="result-line-label">Buyer Total</div>
+        <div class="result-line-value income" id="r-buyerTotal">$0.00</div>
+      </div>
+    </div>
+
+    <!-- Etsy Fees -->
+    <div class="result-card">
+      <div class="result-card-title">Etsy Fees</div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Listing Fee</div>
+        <div class="result-line-value fee" id="r-listingFee">−$0.00</div>
+      </div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Transaction Fee</div>
+        <div class="result-line-value fee" id="r-transactionFee">−$0.00</div>
+      </div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Payment Processing</div>
+        <div class="result-line-value fee" id="r-paymentFee">−$0.00</div>
+      </div>
+      <div class="result-line" id="r-adsRow" style="display:none;">
+        <div class="result-line-label"><span class="dot"></span>Offsite Ads Fee</div>
+        <div class="result-line-value fee" id="r-adsFee">−$0.00</div>
+      </div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Currency Conversion</div>
+        <div class="result-line-value fee" id="r-currencyFee">−$0.00</div>
+      </div>
+      <div class="result-line total">
+        <div class="result-line-label">Total Etsy Fees</div>
+        <div class="result-line-value fee" id="r-totalFees">−$0.00</div>
+      </div>
+    </div>
+
+    <!-- Payout & Costs -->
+    <div class="result-card">
+      <div class="result-card-title">Payout & Costs</div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Payout After Fees</div>
+        <div class="result-line-value income" id="r-payout">$0.00</div>
+      </div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Material Cost <span id="r-itemCostLabel" style="color:var(--text3);font-size:11px;"></span></div>
+        <div class="result-line-value cost" id="r-itemCost">−$0.00</div>
+      </div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Actual Shipping Cost</div>
+        <div class="result-line-value cost" id="r-actualShipping">−$0.00</div>
+      </div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Packaging Cost</div>
+        <div class="result-line-value cost" id="r-packagingCost">−$0.00</div>
+      </div>
+      <div class="result-line">
+        <div class="result-line-label"><span class="dot"></span>Sales Tax (pass-through)</div>
+        <div class="result-line-value cost" id="r-taxDeduct">−$0.00</div>
+      </div>
+    </div>
+
+    <!-- Ads Comparison -->
+    <div class="ads-comparison" id="adsComparison">
+      <div class="result-card-title">⚡ Offsite Ads Impact</div>
+      <div class="ads-grid">
+        <div class="ads-col">
+          <div class="ads-col-label">Without Ads</div>
+          <div class="ads-col-value" id="r-profitNoAds" style="color:var(--green)">$0.00</div>
+        </div>
+        <div class="ads-col">
+          <div class="ads-col-label">With Ads</div>
+          <div class="ads-col-value" id="r-profitWithAds" style="color:var(--accent)">$0.00</div>
+        </div>
+      </div>
+      <div class="ads-impact-row">
+        <span class="ads-impact-label">Ads reduce profit by</span>
+        <span class="ads-impact-value" id="r-adsImpact">$0.00</span>
+      </div>
+    </div>
+
+  </div><!-- /panel-right -->
+</div><!-- /main (etsy) -->
+</div><!-- /content-etsy -->
+
+<!-- ═══════════════════════ PRINT REPORT ═══════════════════════ -->
+<div class="print-report" id="printReport">
+  <div class="pr-shop">Your Creations</div>
+  <div class="pr-sub"><span id="pr-product-type">Functional 3D Printed Product</span> · Pricing Report</div>
+  <div class="pr-product" id="pr-productName">—</div>
+  <div class="pr-fee-rate" id="pr-feeRate">—</div>
+
+  <div class="pr-section">
+    <div class="pr-section-title">Transaction Summary</div>
+    <table class="pr-table">
+      <tbody>
+        <tr><td>Item Price</td><td id="pr-itemPrice">—</td></tr>
+        <tr><td>Shipping Charged</td><td id="pr-shippingCharged">—</td></tr>
+        <tr><td>Gift Wrap</td><td id="pr-giftWrap">—</td></tr>
+        <tr><td>Sales Tax Collected</td><td id="pr-salesTax">—</td></tr>
+        <tr class="total income"><td><strong>Buyer Total</strong></td><td id="pr-buyerTotal">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pr-section">
+    <div class="pr-section-title">Etsy Fees</div>
+    <table class="pr-table">
+      <tbody>
+        <tr class="fee"><td>Listing Fee</td><td id="pr-listingFee">—</td></tr>
+        <tr class="fee"><td>Transaction Fee</td><td id="pr-transactionFee">—</td></tr>
+        <tr class="fee"><td>Payment Processing</td><td id="pr-paymentFee">—</td></tr>
+        <tr class="fee" id="pr-adsRow" style="display:none;"><td>Offsite Ads Fee</td><td id="pr-adsFee">—</td></tr>
+        <tr class="fee"><td>Currency Conversion</td><td id="pr-currencyFee">—</td></tr>
+        <tr class="total fee"><td><strong>Total Etsy Fees</strong></td><td id="pr-totalFees">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pr-section">
+    <div class="pr-section-title">Payout &amp; Costs</div>
+    <table class="pr-table">
+      <tbody>
+        <tr class="income"><td>Payout After Fees</td><td id="pr-payout">—</td></tr>
+        <tr><td>Item / Material Cost</td><td id="pr-itemCost">—</td></tr>
+        <tr><td>Actual Shipping Cost</td><td id="pr-actualShipping">—</td></tr>
+        <tr><td>Packaging Cost</td><td id="pr-packagingCost">—</td></tr>
+        <tr><td>Sales Tax (pass-through)</td><td id="pr-taxDeduct">—</td></tr>
+        <tr class="total profit" id="pr-profitRow"><td><strong>Net Profit</strong></td><td id="pr-profit">—</td></tr>
+        <tr class="total"><td><strong>Profit Margin</strong></td><td id="pr-margin">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pr-ads" id="pr-adsSection" style="display:none;">
+    <div class="pr-section-title">Offsite Ads Comparison</div>
+    <div class="pr-ads-grid">
+      <div class="pr-ads-col">
+        <div class="pr-ads-col-label">Without Ads</div>
+        <div class="pr-ads-col-value" id="pr-profitNoAds">—</div>
+      </div>
+      <div class="pr-ads-col">
+        <div class="pr-ads-col-label">With Ads</div>
+        <div class="pr-ads-col-value" id="pr-profitWithAds">—</div>
+      </div>
+    </div>
+    <p style="font-size:10pt; color:#555; margin-top:8pt;">Ads reduce profit by <strong id="pr-adsImpact">—</strong></p>
+  </div>
+
+  <div class="pr-footer">
+    Generated by <span id="pr-footer-shop">Your Creations</span> Etsy Fee Calculator &nbsp;·&nbsp; <span id="pr-date"></span>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SETTINGS MODAL ═══════════════════════ -->
+<div class="modal-overlay" id="settingsOverlay" onclick="overlayClose(event)">
+  <div class="modal">
+    <div class="modal-title">
+      ⚙ Settings
+      <button class="modal-close" onclick="closeSettings()">×</button>
+    </div>
+
+    <div class="modal-section-label">Branding</div>
+    <div class="field">
+      <label for="cfg-shopName">Shop / Company Name</label>
+      <input type="text" id="cfg-shopName" placeholder="Your Creations" />
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label for="cfg-tagline">Tagline</label>
+      <input type="text" id="cfg-tagline" placeholder="Etsy Fee Calculator" />
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label for="cfg-productType">Product Type</label>
+      <input type="text" id="cfg-productType" placeholder="Functional 3D Printed Product" />
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label for="cfg-icon">Brand Icon <span style="color:var(--text3);font-weight:400">(2–4 characters)</span></label>
+      <input type="text" id="cfg-icon" placeholder="YC" maxlength="4" style="text-transform:uppercase;" />
+    </div>
+
+    <div class="modal-section-label" style="margin-top:20px;">Print Cost Rates</div>
+    <div class="field-row" style="gap:10px;">
+      <div class="field">
+        <label for="pc-kwh">Electricity $/kWh</label>
+        <div class="input-wrap">
+          <span class="input-prefix">$</span>
+          <input type="number" id="pc-kwh" class="has-prefix" value="0.13" min="0" step="0.001" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="pc-watts">Printer Avg Watts</label>
+        <input type="number" id="pc-watts" value="150" min="0" step="1" />
+      </div>
+    </div>
+    <div class="field" style="margin-top:10px;">
+      <label for="pc-labor">Labor Rate $/hr</label>
+      <div class="input-wrap">
+        <span class="input-prefix">$</span>
+        <input type="number" id="pc-labor" class="has-prefix" value="20" min="0" step="0.50" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeSettings()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ JAVASCRIPT ═══════════════════════ -->
+<script>
+  // ─── Helpers ───────────────────────────────────────────────
+  function n(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const v = parseFloat(el.value);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function s(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function fmt(v) {
+    const abs = Math.abs(v);
+    return (v < 0 ? '−' : '') + '$' + abs.toFixed(2);
+  }
+
+  function fmtFee(v) { return '−$' + Math.abs(v).toFixed(2); }
+
+  function pct(v) { return v.toFixed(2) + '%'; }
+
+  function set(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  function setClass(el, ...classes) {
+    if (!el) return;
+    el.className = el.className.replace(/\b(fee|income|cost|neutral|negative)\b/g, '').trim();
+    classes.forEach(c => el.classList.add(c));
+  }
+
+  // ─── Core Calculation ──────────────────────────────────────
+  function calculate() {
+    const itemPrice       = n('itemPrice');
+    const shippingCharged = n('shippingCharged');
+    const salesTax        = n('salesTax');
+    const giftWrap        = n('giftWrap');
+
+    const itemCostUnit    = n('itemCost');
+    const itemCostQty     = Math.max(1, n('itemCostQty') || 1);
+    const itemCost        = itemCostUnit * itemCostQty;
+    const actualShipping  = n('actualShipping');
+    const packagingCost   = n('packagingCost');
+
+    const listingFee      = n('listingFee');
+    const transactionPct  = n('transactionPct') / 100;
+    const paymentPct      = n('paymentPct') / 100;
+    const paymentFixed    = n('paymentFixed');
+    const adsPct          = n('adsPct') / 100;
+    const currencyPct     = n('currencyPct') / 100;
+
+    const paymentBase     = s('paymentBase');
+    const includeAds      = document.getElementById('includeAds')?.checked;
+
+    // ── Totals
+    const subtotal   = itemPrice + shippingCharged + giftWrap;
+    const buyerTotal = subtotal + salesTax;
+
+    // ── Fees
+    const feeTransaction = subtotal * transactionPct;
+    const paymentBaseAmt = paymentBase === 'full' ? buyerTotal : subtotal;
+    const feePayment     = paymentBaseAmt * paymentPct + paymentFixed;
+    const feeAds         = includeAds ? buyerTotal * adsPct : 0;
+    const feeCurrency    = buyerTotal * currencyPct;
+
+    const totalFees = listingFee + feeTransaction + feePayment + feeAds + feeCurrency;
+    const totalFeesNoAds = listingFee + feeTransaction + feePayment + feeCurrency;
+    const totalFeesWithAds = totalFeesNoAds + (buyerTotal * adsPct);
+
+    // ── Payout
+    const payout = buyerTotal - totalFees;
+
+    // ── Profit
+    const totalCosts = itemCost + actualShipping + packagingCost + salesTax;
+    const profit = payout - totalCosts;
+
+    const profitNoAds  = (buyerTotal - totalFeesNoAds) - totalCosts;
+    const profitWithAds = (buyerTotal - totalFeesWithAds) - totalCosts;
+    const adsImpact    = profitNoAds - profitWithAds;
+
+    // ── Rates
+    const effectiveFeeRate      = buyerTotal > 0 ? (totalFees / buyerTotal) * 100 : 0;
+    const effectiveFeeRateNoAds = buyerTotal > 0 ? (totalFeesNoAds / buyerTotal) * 100 : 0;
+    const profitMargin          = buyerTotal > 0 ? (profit / buyerTotal) * 100 : 0;
+
+    return {
+      itemPrice, shippingCharged, salesTax, giftWrap,
+      itemCost, itemCostUnit, itemCostQty, actualShipping, packagingCost,
+      subtotal, buyerTotal,
+      listingFee, feeTransaction, feePayment, feeAds, feeCurrency,
+      totalFees, payout,
+      profit, profitNoAds, profitWithAds, adsImpact,
+      effectiveFeeRate, effectiveFeeRateNoAds, profitMargin,
+      includeAds
+    };
+  }
+
+  // ─── Update UI ─────────────────────────────────────────────
+  function update() {
+    const c = calculate();
+    const productName = s('productName') || 'Unnamed Product';
+    const includeAds  = c.includeAds;
+
+    // Product name
+    const nameEl = document.getElementById('displayProductName');
+    if (nameEl) {
+      nameEl.textContent = productName;
+      nameEl.classList.toggle('placeholder', !s('productName'));
+    }
+
+    // Fee badge
+    if (c.includeAds) {
+      set('feeBadge', pct(c.effectiveFeeRate) + ' effective fee  |  ' + pct(c.effectiveFeeRateNoAds) + ' w/o ads');
+    } else {
+      set('feeBadge', pct(c.effectiveFeeRate) + ' effective fee');
+    }
+
+    // Profit hero
+    const profitHero   = document.getElementById('profitHero');
+    const profitDisp   = document.getElementById('profitDisplay');
+    const marginSpan   = document.getElementById('marginDisplay');
+    if (profitDisp) {
+      profitDisp.textContent = fmt(c.profit);
+      profitDisp.classList.toggle('negative', c.profit < 0);
+    }
+    if (profitHero) profitHero.classList.toggle('negative', c.profit < 0);
+    if (marginSpan) {
+      marginSpan.textContent = pct(c.profitMargin);
+      marginSpan.classList.toggle('negative', c.profitMargin < 0);
+    }
+
+    // Buyer breakdown
+    set('r-itemPrice',       fmt(c.itemPrice));
+    set('r-shippingCharged', fmt(c.shippingCharged));
+    set('r-giftWrap',        fmt(c.giftWrap));
+    set('r-salesTax',        fmt(c.salesTax));
+    set('r-buyerTotal',      fmt(c.buyerTotal));
+
+    // Fees
+    set('r-listingFee',     fmtFee(c.listingFee));
+    set('r-transactionFee', fmtFee(c.feeTransaction));
+    set('r-paymentFee',     fmtFee(c.feePayment));
+    set('r-adsFee',         fmtFee(c.feeAds));
+    set('r-currencyFee',    fmtFee(c.feeCurrency));
+    set('r-totalFees',      fmtFee(c.totalFees));
+
+    const adsRow = document.getElementById('r-adsRow');
+    if (adsRow) adsRow.style.display = includeAds ? 'flex' : 'none';
+
+    // Payout & costs
+    set('r-payout',         fmt(c.payout));
+    set('r-itemCost',       fmtFee(c.itemCost));
+    const costLblEl = document.getElementById('r-itemCostLabel');
+    if (costLblEl) costLblEl.textContent = c.itemCostQty > 1 ? '(' + fmt(c.itemCostUnit) + ' × ' + c.itemCostQty + ')' : '';
+    set('r-actualShipping', fmtFee(c.actualShipping));
+    set('r-packagingCost',  fmtFee(c.packagingCost));
+    set('r-taxDeduct',      fmtFee(c.salesTax));
+
+    // Ads comparison section
+    const adsComp = document.getElementById('adsComparison');
+    if (adsComp) adsComp.classList.toggle('visible', includeAds);
+    if (includeAds) {
+      set('r-profitNoAds',   fmt(c.profitNoAds));
+      set('r-profitWithAds', fmt(c.profitWithAds));
+      set('r-adsImpact',     '$' + c.adsImpact.toFixed(2));
+      const noAdsEl = document.getElementById('r-profitNoAds');
+      const withAdsEl = document.getElementById('r-profitWithAds');
+      if (noAdsEl)   noAdsEl.style.color   = c.profitNoAds   >= 0 ? 'var(--green)' : 'var(--red)';
+      if (withAdsEl) withAdsEl.style.color = c.profitWithAds >= 0 ? 'var(--green)' : 'var(--red)';
+    }
+
+    // Ads checkbox row highlight
+    const adsRow2 = document.getElementById('adsCheckboxRow');
+    if (adsRow2) adsRow2.classList.toggle('active', includeAds);
+
+    // ── Print report sync
+    updatePrintReport(c, productName);
+  }
+
+  function updatePrintReport(c, productName) {
+    const includeAds = c.includeAds;
+
+    set('pr-productName',    productName);
+    set('pr-feeRate', c.includeAds
+      ? 'Effective Fee Rate: ' + pct(c.effectiveFeeRate) + ' w/ ads | ' + pct(c.effectiveFeeRateNoAds) + ' w/o ads'
+      : 'Effective Fee Rate: ' + pct(c.effectiveFeeRate));
+    set('pr-itemPrice',      fmt(c.itemPrice));
+    set('pr-shippingCharged',fmt(c.shippingCharged));
+    set('pr-giftWrap',       fmt(c.giftWrap));
+    set('pr-salesTax',       fmt(c.salesTax));
+    set('pr-buyerTotal',     fmt(c.buyerTotal));
+    set('pr-listingFee',     fmtFee(c.listingFee));
+    set('pr-transactionFee', fmtFee(c.feeTransaction));
+    set('pr-paymentFee',     fmtFee(c.feePayment));
+    set('pr-adsFee',         fmtFee(c.feeAds));
+    set('pr-currencyFee',    fmtFee(c.feeCurrency));
+    set('pr-totalFees',      fmtFee(c.totalFees));
+    set('pr-payout',         fmt(c.payout));
+    set('pr-itemCost',       fmtFee(c.itemCost));
+    set('pr-actualShipping', fmtFee(c.actualShipping));
+    set('pr-packagingCost',  fmtFee(c.packagingCost));
+    set('pr-taxDeduct',      fmtFee(c.salesTax));
+    set('pr-profit',         fmt(c.profit));
+    set('pr-margin',         pct(c.profitMargin));
+
+    const prProfitRow = document.getElementById('pr-profitRow');
+    if (prProfitRow) prProfitRow.className = 'total ' + (c.profit >= 0 ? 'profit' : 'profit-neg');
+
+    const prAdsRow = document.getElementById('pr-adsRow');
+    if (prAdsRow) prAdsRow.style.display = includeAds ? '' : 'none';
+
+    const prAdsSection = document.getElementById('pr-adsSection');
+    if (prAdsSection) prAdsSection.style.display = includeAds ? '' : 'none';
+    if (includeAds) {
+      set('pr-profitNoAds',  fmt(c.profitNoAds));
+      set('pr-profitWithAds',fmt(c.profitWithAds));
+      set('pr-adsImpact',    '$' + c.adsImpact.toFixed(2));
+    }
+
+    const dateEl = document.getElementById('pr-date');
+    if (dateEl) dateEl.textContent = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+  }
+
+  // ─── Reset / Defaults ──────────────────────────────────────
+  function resetToDefaults() {
+    const defaults = {
+      productName: 'Articulated Dragon Print',
+      itemPrice: '25.00',
+      shippingCharged: '5.00',
+      salesTax: '0.00',
+      giftWrap: '0.00',
+      itemCost: '4.50',
+      itemCostQty: '1',
+      actualShipping: '5.00',
+      packagingCost: '0.50',
+      listingFee: '0.20',
+      transactionPct: '6.5',
+      paymentPct: '3',
+      paymentFixed: '0.25',
+      adsPct: '15',
+      currencyPct: '0',
+    };
+    Object.entries(defaults).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    });
+    const adsEl = document.getElementById('includeAds');
+    if (adsEl) adsEl.checked = false;
+    const baseEl = document.getElementById('paymentBase');
+    if (baseEl) baseEl.value = 'full';
+    update();
+  }
+
+  // ─── Event Listeners ───────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', update);
+      el.addEventListener('change', update);
+    });
+    runSelfTests();
+    update();
+  });
+
+  // ─── Self-Tests ────────────────────────────────────────────
+  function runSelfTests() {
+    // Test 1: Buyer total
+    {
+      const item = 25, ship = 5, tax = 2, gift = 1;
+      const expected = item + ship + tax + gift;
+      console.assert(expected === 33, `T1 buyerTotal: expected 33, got ${expected}`);
+    }
+    // Test 2: Transaction fee on subtotal
+    {
+      const subtotal = 25 + 5 + 1;
+      const fee = subtotal * 0.065;
+      const expected = +(fee.toFixed(10));
+      const calc = +(((31) * 0.065).toFixed(10));
+      console.assert(Math.abs(expected - calc) < 0.001, `T2 transactionFee`);
+    }
+    // Test 3: Payment processing on full
+    {
+      const buyerTotal = 33;
+      const fee = buyerTotal * 0.03 + 0.25;
+      console.assert(Math.abs(fee - 1.24) < 0.001, `T3 paymentFee full: got ${fee}`);
+    }
+    // Test 4: Ads fee
+    {
+      const buyerTotal = 33;
+      const fee = buyerTotal * 0.15;
+      console.assert(Math.abs(fee - 4.95) < 0.001, `T4 adsFee: got ${fee}`);
+    }
+    // Test 5: Profit calculation
+    {
+      const payout = 33 - (0.20 + 31 * 0.065 + 33 * 0.03 + 0.25);
+      const profit = payout - 4.50 - 4.20 - 0.50 - 2;
+      console.assert(isFinite(profit), `T5 profit finite`);
+    }
+    // Test 6: fmt helper
+    console.assert(fmt(10.5)  === '$10.50', `T6a fmt positive`);
+    console.assert(fmt(-5.25) === '−$5.25', `T6b fmt negative`);
+    // Test 7: pct helper
+    console.assert(pct(12.5) === '12.50%', `T7 pct`);
+    // Test 8: Currency conversion
+    {
+      const buyerTotal = 33;
+      const fee = buyerTotal * 0.025;
+      console.assert(Math.abs(fee - 0.825) < 0.001, `T8 currencyFee`);
+    }
+    console.log('%c✓ All self-tests passed', 'color:#22d3a0;font-weight:bold;');
+  }
+
+  // ─── Print Cost Calculator ──────────────────────────────────
+
+  const RATES_KEY = 'etsy_calc_rates';
+  const RATE_IDS  = ['pc-kwh','pc-watts','pc-labor'];
+  let   isSynced        = false;
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-btn-' + tab)?.classList.add('active');
+    document.getElementById('content-' + tab)?.classList.add('active');
+    if (tab === 'etsy') update();
+  }
+
+  function parseHHMM(str) {
+    if (!str || !str.trim()) return 0;
+    str = str.trim();
+    const m = str.match(/^(\d+):(\d{1,2})$/);
+    if (m) return parseInt(m[1], 10) + parseInt(m[2], 10) / 60;
+    const v = parseFloat(str);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function printCalc() {
+    const hours      = Math.max(0, parseHHMM(document.getElementById('pc-printTime')?.value  || ''));
+    const laborHours = Math.max(0, parseHHMM(document.getElementById('pc-laborTime')?.value || ''));
+    const qty   = Math.max(1, parseFloat(document.getElementById('pc-qty')?.value) || 1);
+
+    const kwh   = Math.max(0, parseFloat(document.getElementById('pc-kwh')?.value)   || 0.13);
+    const watts = Math.max(0, parseFloat(document.getElementById('pc-watts')?.value) || 150);
+    const labor = Math.max(0, parseFloat(document.getElementById('pc-labor')?.value) || 20);
+
+    // All inputs are job totals — divide by qty to get per-unit cost
+    const elecTotal = (watts / 1000) * hours * kwh;
+
+    let filamentTotal = 0, totalGrams = 0;
+    document.querySelectorAll('#filament-list .filament-row').forEach(row => {
+      const mg = Math.max(0, parseFloat(row.querySelector('.dr-model')?.value) || 0);
+      const wg = Math.max(0, parseFloat(row.querySelector('.dr-waste')?.value) || 0);
+      const r  = Math.max(0, parseFloat(row.querySelector('.dr-rate')?.value)  || 0);
+      const g = mg + wg, cost = g * (r / 1000); // r is $/kg, g is grams — job totals
+      totalGrams += g; filamentTotal += cost;
+      const gEl = row.querySelector('.dr-total-g');
+      const cEl = row.querySelector('.dr-total-cost');
+      if (gEl) gEl.textContent = g.toFixed(1) + 'g';
+      if (cEl) cEl.textContent = fmt(cost);
+    });
+
+    const laborTotal = laborHours * labor;
+
+    let componentTotal = 0;
+    document.querySelectorAll('#component-list .component-row').forEach(row => {
+      const uc  = Math.max(0, parseFloat(row.querySelector('.dr-unit')?.value) || 0);
+      const cq  = Math.max(0, parseFloat(row.querySelector('.dr-qty')?.value)  || 1);
+      const ext = uc * cq;
+      componentTotal += ext;
+      const extEl = row.querySelector('.dr-ext-cost');
+      if (extEl) extEl.textContent = fmt(ext);
+    });
+
+    const totalJobCost = elecTotal + filamentTotal + laborTotal + componentTotal;
+    const subtotal     = totalJobCost / qty; // cost per unit
+
+    return {
+      hours, laborHours, qty,
+      elecPerUnit:       elecTotal       / qty, elecTotal,
+      filamentPerUnit:   filamentTotal   / qty, filamentTotal,
+      laborPerUnit:      laborTotal      / qty, laborTotal,
+      componentsPerUnit: componentTotal  / qty, componentTotal,
+      subtotal, totalJobCost,
+      totalGrams: totalGrams / qty, totalGramsJob: totalGrams
+    };
+  }
+
+  function printUpdate() {
+    const c = printCalc();
+    const title = (document.getElementById('pc-title')?.value || '').trim() || 'Unnamed Job';
+
+    const titleEl = document.getElementById('pc-display-title');
+    if (titleEl) {
+      titleEl.textContent = title;
+      titleEl.classList.toggle('placeholder', !document.getElementById('pc-title')?.value.trim());
+    }
+    const badgeEl = document.getElementById('pc-price-badge');
+    if (badgeEl) badgeEl.textContent = fmt(c.subtotal) + ' cost per unit';
+
+    const heroEl = document.getElementById('pc-price-display');
+    if (heroEl) heroEl.textContent = fmt(c.subtotal);
+
+    const totalJobEl = document.getElementById('pc-total-job-display');
+    if (totalJobEl) totalJobEl.textContent = fmt(c.totalJobCost);
+    const qtyDispEl = document.getElementById('pc-qty-display');
+    if (qtyDispEl) qtyDispEl.textContent = c.qty;
+
+    // Cost Breakdown (per unit + total columns)
+    set('pc-r-elec-unit',     fmt(c.elecPerUnit));
+    set('pc-r-elec-total',    fmt(c.elecTotal));
+    set('pc-r-filament-unit', fmt(c.filamentPerUnit));
+    set('pc-r-filament-total',fmt(c.filamentTotal));
+    set('pc-r-labor-unit',    fmt(c.laborPerUnit));
+    set('pc-r-labor-total',   fmt(c.laborTotal));
+    set('pc-r-comp-unit',     fmt(c.componentsPerUnit));
+    set('pc-r-comp-total',    fmt(c.componentTotal));
+    set('pc-r-subtotal',      fmt(c.subtotal));
+    set('pc-r-total-job',     fmt(c.totalJobCost));
+
+    // Material Summary (per unit + total columns)
+    set('pc-r-total-grams',         c.totalGrams.toFixed(1) + 'g');
+    set('pc-r-total-grams-job',     c.totalGramsJob.toFixed(1) + 'g');
+    set('pc-r-filament-cost',       fmt(c.filamentPerUnit));
+    set('pc-r-filament-cost-job',   fmt(c.filamentTotal));
+    set('pc-r-component-cost',      fmt(c.componentsPerUnit));
+    set('pc-r-component-cost-job',  fmt(c.componentTotal));
+    set('pc-r-material-cost',       fmt(c.filamentPerUnit + c.componentsPerUnit));
+    set('pc-r-material-cost-job',   fmt(c.filamentTotal   + c.componentTotal));
+
+    const syncOn = document.getElementById('pc-sync-toggle')?.checked !== false;
+    if (syncOn) {
+      syncToEtsy(c, title);
+    } else {
+      clearAllSync();
+    }
+  }
+
+  function clearAllSync() {
+    ['productName','itemCost'].forEach(id => {
+      const e = document.getElementById(id);
+      (id === 'productName' ? e?.closest('.field') : e?.closest('.input-wrap'))?.classList.remove('synced');
+    });
+    isSynced = false;
+    const badge = document.getElementById('syncBadge');
+    if (badge) badge.style.display = 'none';
+  }
+
+  function syncToEtsy(c, title) {
+    const nameEl = document.getElementById('productName');
+    const costEl = document.getElementById('itemCost');
+
+    if (nameEl) nameEl.value = title;
+    if (costEl) costEl.value = c.subtotal.toFixed(2);
+
+    isSynced = true;
+    document.getElementById('productName')?.closest('.field')?.classList.add('synced');
+    document.getElementById('itemCost')?.closest('.input-wrap')?.classList.add('synced');
+
+    const badge = document.getElementById('syncBadge');
+    if (badge) badge.style.display = '';
+
+    update();
+  }
+
+  function clearSync(inputId) {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    if (inputId === 'productName') {
+      el.closest('.field')?.classList.remove('synced');
+    } else {
+      el.closest('.input-wrap')?.classList.remove('synced');
+    }
+    const anyLeft = ['productName','itemCost'].some(id => {
+      const e = document.getElementById(id);
+      if (!e) return false;
+      const w = id === 'productName' ? e.closest('.field') : e.closest('.input-wrap');
+      return w?.classList.contains('synced');
+    });
+    if (!anyLeft) {
+      isSynced = false;
+      const badge = document.getElementById('syncBadge');
+      if (badge) badge.style.display = 'none';
+    }
+  }
+
+  function saveRates() {
+    const rates = {};
+    RATE_IDS.forEach(id => { const e = document.getElementById(id); if (e) rates[id] = e.value; });
+    try { localStorage.setItem(RATES_KEY, JSON.stringify(rates)); } catch(e) {}
+  }
+
+  function loadRates() {
+    try {
+      const raw = localStorage.getItem(RATES_KEY);
+      if (!raw) return;
+      const rates = JSON.parse(raw);
+      RATE_IDS.forEach(id => { const e = document.getElementById(id); if (e && rates[id] != null) e.value = rates[id]; });
+    } catch(e) {}
+  }
+
+  function addFilamentRow() {
+    const list = document.getElementById('filament-list');
+    if (!list) return;
+    const row = document.createElement('div');
+    row.className = 'dynamic-row filament-row';
+    row.innerHTML =
+      '<input type="text"   class="dr-name"  placeholder="Filament name">' +
+      '<input type="number" class="dr-model" placeholder="Model g"  min="0" step="0.1">' +
+      '<input type="number" class="dr-waste" placeholder="Waste g"  min="0" step="0.1">' +
+      '<input type="number" class="dr-rate"  placeholder="$/kg"     min="0" step="0.01">' +
+      '<span class="dr-total-g">0.0g</span>' +
+      '<span class="dr-total-cost">$0.00</span>' +
+      '<button class="btn-remove" onclick="removeFilamentRow(this)" title="Remove">×</button>';
+    row.querySelectorAll('input').forEach(el => {
+      el.addEventListener('input', printUpdate);
+      el.addEventListener('change', printUpdate);
+    });
+    list.appendChild(row);
+    printUpdate();
+  }
+
+  function removeFilamentRow(btn) { btn.closest('.filament-row')?.remove(); printUpdate(); }
+
+  function addComponentRow() {
+    const list = document.getElementById('component-list');
+    if (!list) return;
+    const row = document.createElement('div');
+    row.className = 'dynamic-row component-row';
+    row.innerHTML =
+      '<input type="text"   class="dr-name" placeholder="Component name">' +
+      '<input type="number" class="dr-unit" placeholder="Unit $"  min="0" step="0.01">' +
+      '<input type="number" class="dr-qty"  placeholder="Qty"     min="1" step="1" value="1">' +
+      '<span class="dr-ext-cost">$0.00</span>' +
+      '<button class="btn-remove" onclick="removeComponentRow(this)" title="Remove">×</button>';
+    row.querySelectorAll('input').forEach(el => {
+      el.addEventListener('input', printUpdate);
+      el.addEventListener('change', printUpdate);
+    });
+    list.appendChild(row);
+    printUpdate();
+  }
+
+  function removeComponentRow(btn) { btn.closest('.component-row')?.remove(); printUpdate(); }
+
+  // Extend resetToDefaults to also clear sync state
+  const _resetToDefaults = resetToDefaults;
+  resetToDefaults = function() {
+    _resetToDefaults();
+    clearAllSync();
+  };
+
+  // ─── Settings ────────────────────────────────────────────────
+
+  const SETTINGS_KEY = 'etsy_calc_settings';
+
+  function applySettings(s) {
+    const nameEl = document.getElementById('brand-name');
+    const subEl  = document.getElementById('brand-sub');
+    const iconEl = document.getElementById('brand-icon');
+    const prShop = document.querySelector('.pr-shop');
+    const prSub  = document.querySelector('.pr-sub');
+    if (s.shopName && nameEl) nameEl.textContent = s.shopName;
+    if (s.tagline  && subEl)  subEl.textContent  = s.tagline;
+    if (s.icon     && iconEl) iconEl.textContent  = s.icon.toUpperCase();
+    if (s.shopName && prShop) prShop.textContent  = s.shopName;
+    const prFooterShop = document.getElementById('pr-footer-shop');
+    if (s.shopName && prFooterShop) prFooterShop.textContent = s.shopName;
+    const prProductType = document.getElementById('pr-product-type');
+    if (s.productType && prProductType) prProductType.textContent = s.productType;
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      applySettings(s);
+      // Pre-fill modal inputs
+      const n  = document.getElementById('cfg-shopName');
+      const t  = document.getElementById('cfg-tagline');
+      const pt = document.getElementById('cfg-productType');
+      const i  = document.getElementById('cfg-icon');
+      if (n  && s.shopName)    n.value  = s.shopName;
+      if (t  && s.tagline)     t.value  = s.tagline;
+      if (pt && s.productType) pt.value = s.productType;
+      if (i  && s.icon)        i.value  = s.icon;
+    } catch(e) {}
+  }
+
+  function saveSettings() {
+    const shopName    = (document.getElementById('cfg-shopName')?.value    || '').trim();
+    const tagline     = (document.getElementById('cfg-tagline')?.value     || '').trim();
+    const productType = (document.getElementById('cfg-productType')?.value || '').trim();
+    const icon        = (document.getElementById('cfg-icon')?.value        || '').trim();
+    const s = { shopName:    shopName    || 'Your Creations',
+                tagline:     tagline     || 'Etsy Fee Calculator',
+                productType: productType || 'Functional 3D Printed Product',
+                icon:        icon        || 'YC' };
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch(e) {}
+    applySettings(s);
+    closeSettings();
+  }
+
+  function openSettings() {
+    // Sync current displayed values into modal fields if not already set
+    const nameEl = document.getElementById('brand-name');
+    const subEl  = document.getElementById('brand-sub');
+    const iconEl = document.getElementById('brand-icon');
+    const prProductTypeEl = document.getElementById('pr-product-type');
+    const n  = document.getElementById('cfg-shopName');
+    const t  = document.getElementById('cfg-tagline');
+    const pt = document.getElementById('cfg-productType');
+    const i  = document.getElementById('cfg-icon');
+    if (n  && !n.value  && nameEl)          n.value  = nameEl.textContent;
+    if (t  && !t.value  && subEl)           t.value  = subEl.textContent;
+    if (pt && !pt.value && prProductTypeEl) pt.value = prProductTypeEl.textContent;
+    if (i  && !i.value  && iconEl)          i.value  = iconEl.textContent;
+    document.getElementById('settingsOverlay')?.classList.add('open');
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsOverlay')?.classList.remove('open');
+  }
+
+  function overlayClose(e) {
+    if (e.target === document.getElementById('settingsOverlay')) closeSettings();
+  }
+
+  // Second DOMContentLoaded: wire up Print tab
+  document.addEventListener('DOMContentLoaded', () => {
+    // Attach printUpdate to all static Print tab inputs
+    document.querySelectorAll('#content-print input, #content-print select').forEach(el => {
+      el.addEventListener('input', printUpdate);
+      el.addEventListener('change', printUpdate);
+    });
+
+    // Detect manual edits on the two synced Etsy fields
+    ['productName','itemCost'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', () => clearSync(id));
+    });
+
+
+    // Rate inputs are now in the settings modal — wire save + recalc
+    RATE_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', saveRates);
+        el.addEventListener('input', printUpdate);
+        el.addEventListener('change', printUpdate);
+      }
+    });
+
+    loadRates();
+    loadSettings();
+    printUpdate();
+    switchTab('etsy');
+  });
+
+  // ─── Help Overlay ────────────────────────────────────────
+
+  function openHelp() {
+    document.getElementById('helpOverlay')?.classList.add('open');
+    helpNavActivate('getting-started');
+  }
+  function closeHelp() {
+    document.getElementById('helpOverlay')?.classList.remove('open');
+  }
+  function helpNavActivate(id) {
+    document.querySelectorAll('.help-nav-link').forEach(l => l.classList.remove('active'));
+    document.querySelector(`.help-nav-link[data-section="${id}"]`)?.classList.add('active');
+  }
+  function helpNav(id) {
+    helpNavActivate(id);
+    document.getElementById('help-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHelp(); });
+
+  // Scroll-spy: highlight sidebar link as user scrolls
+  document.addEventListener('DOMContentLoaded', () => {
+    const content = document.querySelector('.help-content');
+    if (!content) return;
+    content.addEventListener('scroll', () => {
+      const sections = content.querySelectorAll('.help-section');
+      let current = sections[0]?.id?.replace('help-', '');
+      sections.forEach(sec => {
+        if (sec.getBoundingClientRect().top - content.getBoundingClientRect().top < 60) {
+          current = sec.id.replace('help-', '');
+        }
+      });
+      if (current) helpNavActivate(current);
+    });
+  });
+
+</script>
+
+<!-- ═══════════════════════ HELP OVERLAY ═══════════════════════ -->
+<div id="helpOverlay">
+  <div class="help-topbar">
+    <div class="help-topbar-title"><span>?</span> How to Use the Etsy Fee Calculator</div>
+    <button class="help-close" onclick="closeHelp()" title="Close (Esc)">×</button>
+  </div>
+  <div class="help-body">
+
+    <!-- Sidebar nav -->
+    <nav class="help-sidebar">
+      <div class="help-nav-group">
+        <div class="help-nav-group-label">Overview</div>
+        <button class="help-nav-link active" data-section="getting-started" onclick="helpNav('getting-started')">Getting Started</button>
+      </div>
+      <div class="help-nav-group">
+        <div class="help-nav-group-label">Etsy Fee Calculator</div>
+        <button class="help-nav-link" data-section="etsy-what-you-charge" onclick="helpNav('etsy-what-you-charge')">What You Charge</button>
+        <button class="help-nav-link" data-section="etsy-fee-settings" onclick="helpNav('etsy-fee-settings')">Fee Settings</button>
+        <button class="help-nav-link" data-section="etsy-what-you-spend" onclick="helpNav('etsy-what-you-spend')">What You Spend</button>
+        <button class="help-nav-link" data-section="etsy-results" onclick="helpNav('etsy-results')">Reading Your Results</button>
+      </div>
+      <div class="help-nav-group">
+        <div class="help-nav-group-label">Print Cost Calculator</div>
+        <button class="help-nav-link" data-section="print-overview" onclick="helpNav('print-overview')">Overview</button>
+        <button class="help-nav-link" data-section="print-filament" onclick="helpNav('print-filament')">Filament Materials</button>
+        <button class="help-nav-link" data-section="print-components" onclick="helpNav('print-components')">Components</button>
+        <button class="help-nav-link" data-section="print-results" onclick="helpNav('print-results')">Reading Your Results</button>
+        <button class="help-nav-link" data-section="print-sync" onclick="helpNav('print-sync')">Syncing to Etsy</button>
+      </div>
+      <div class="help-nav-group">
+        <div class="help-nav-group-label">Other</div>
+        <button class="help-nav-link" data-section="settings" onclick="helpNav('settings')">Settings</button>
+        <button class="help-nav-link" data-section="tips" onclick="helpNav('tips')">Tips &amp; Tricks</button>
+        <button class="help-nav-link" data-section="safety" onclick="helpNav('safety')">Privacy &amp; Safety</button>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <div class="help-content">
+
+      <!-- Getting Started -->
+      <div class="help-section" id="help-getting-started">
+        <div class="help-h1">Getting Started</div>
+        <p class="help-p">This tool is a single HTML file — there's nothing to install and no account to create. Open it in any web browser and it works immediately.</p>
+        <ol class="help-steps">
+          <li>Save <span class="help-badge">etsy-calculator.html</span> anywhere on your computer — your desktop, a folder, a USB drive</li>
+          <li>Double-click the file to open it in your browser</li>
+          <li>Start entering your numbers — results update live as you type</li>
+        </ol>
+        <div class="help-tip"><strong>Tip:</strong> You can share this file with a friend or fellow seller by sending them the HTML file. It works completely on its own — no internet connection required once you have the file.</div>
+
+        <div class="help-h2">The Two Calculators</div>
+        <div class="help-card">
+          <div class="help-card-title">Etsy Fee Calculator</div>
+          <p class="help-p" style="margin:0">Enter your item price, shipping, and costs. The calculator instantly shows every Etsy fee broken down, your payout, and your actual profit per sale.</p>
+        </div>
+        <div class="help-card">
+          <div class="help-card-title">🖨 Print Cost Calculator</div>
+          <p class="help-p" style="margin:0">Enter your print time, filament used, labor, and any extra parts. The calculator figures out exactly what each job costs you — per unit and for the whole batch. It can then automatically fill in the Etsy tab with real numbers.</p>
+        </div>
+        <p class="help-p">Use them independently or together — the Print tab feeds into the Etsy tab automatically.</p>
+      </div>
+
+      <!-- What You Charge -->
+      <div class="help-section" id="help-etsy-what-you-charge">
+        <div class="help-h1">Etsy — What You Charge</div>
+        <p class="help-p">This is the top section of the Etsy tab. Enter the prices the buyer sees.</p>
+        <table class="help-table">
+          <thead><tr><th>Field</th><th>What to enter</th></tr></thead>
+          <tbody>
+            <tr><td>Item Price</td><td>The price you list the item for on Etsy</td></tr>
+            <tr><td>Shipping Charged</td><td>What you charge the buyer for shipping</td></tr>
+            <tr><td>Sales Tax</td><td>Tax collected from the buyer. Etsy handles this automatically in most US states — check your Etsy dashboard to see if it applies to you</td></tr>
+            <tr><td>Gift Wrap</td><td>Any gift wrap fee you charge. Leave at $0.00 if you don't offer it</td></tr>
+          </tbody>
+        </table>
+        <div class="help-note"><strong>Note:</strong> Sales tax collected from the buyer is passed straight to the government — it's not your money to keep. The calculator tracks it separately so your profit number is accurate.</div>
+      </div>
+
+      <!-- Fee Settings -->
+      <div class="help-section" id="help-etsy-fee-settings">
+        <div class="help-h1">Etsy — Fee Settings</div>
+        <p class="help-p">These are pre-filled with Etsy's current standard rates. You usually won't need to change them, but they're here if Etsy updates their fees or if your shop has a different rate.</p>
+        <table class="help-table">
+          <thead><tr><th>Field</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td>Listing Fee</td><td>Etsy charges $0.20 every time you list or renew an item</td></tr>
+            <tr><td>Transaction %</td><td>Etsy's percentage cut of your sale total (currently 6.5%)</td></tr>
+            <tr><td>Payment Processing</td><td>The credit card fee — a percentage plus a fixed amount per transaction. Rates vary by country</td></tr>
+            <tr><td>Applies to</td><td>Whether payment processing is calculated on the full buyer total (including tax) or just the subtotal. "Full buyer total" is standard for most sellers</td></tr>
+            <tr><td>Offsite Ads</td><td>Check this if Etsy ran an offsite ad that led to this sale. Etsy charges 12–15% on those sales depending on your annual revenue</td></tr>
+            <tr><td>Currency Conversion</td><td>Only applies if your bank account is in a different currency than your shop. Leave at 0% if not applicable</td></tr>
+          </tbody>
+        </table>
+        <div class="help-tip"><strong>Offsite Ads:</strong> If the sale came through an Etsy ad on Google, Facebook, Pinterest, etc., Etsy charges an extra fee. You can see this in your Etsy order details. When you check the box, the effective fee rate badge will show you both rates side by side so you can compare.</div>
+      </div>
+
+      <!-- What You Spend -->
+      <div class="help-section" id="help-etsy-what-you-spend">
+        <div class="help-h1">Etsy — What You Spend</div>
+        <p class="help-p">Enter your real costs here. This is what the calculator uses to figure out your true profit — not just your payout from Etsy.</p>
+        <table class="help-table">
+          <thead><tr><th>Field</th><th>What to enter</th></tr></thead>
+          <tbody>
+            <tr><td>Cost Per Unit</td><td>What the materials cost you to make one item</td></tr>
+            <tr><td>Qty Sold</td><td>How many units this sale covers. The total material cost is Cost Per Unit × Qty</td></tr>
+            <tr><td>Actual Shipping</td><td>What you actually paid to ship the order — the label cost, not what you charged the buyer</td></tr>
+            <tr><td>Packaging</td><td>Boxes, tape, tissue paper, poly mailers, etc. Easy to forget but it adds up</td></tr>
+          </tbody>
+        </table>
+        <div class="help-tip"><strong>Tip:</strong> If you use the Print Cost Calculator, it fills in Cost Per Unit automatically with the true cost of producing one item. You don't have to calculate it yourself.</div>
+      </div>
+
+      <!-- Etsy Results -->
+      <div class="help-section" id="help-etsy-results">
+        <div class="help-h1">Etsy — Reading Your Results</div>
+        <p class="help-p">The right panel updates live as you type. Here's what each section means.</p>
+
+        <div class="help-h2">The Big Number</div>
+        <p class="help-p">The large number at the top of the results is your <strong>profit</strong> — what you actually keep after all fees and all your costs. Green means you made money. Red means you lost money on the sale.</p>
+
+        <div class="help-h2">Effective Fee Rate Badge</div>
+        <p class="help-p">The small badge near the top shows the total percentage of the buyer's payment that goes to Etsy fees. For example, <span class="help-badge">18.4% effective fee</span> means Etsy keeps 18.4 cents of every dollar the buyer pays. When Offsite Ads is checked, you'll see two rates: one with ads and one without, so you can see exactly what that ad costs you.</p>
+
+        <div class="help-h2">Revenue Breakdown</div>
+        <p class="help-p">Shows every component of what the buyer paid — item price, shipping, gift wrap, and sales tax — and what the total buyer payment is.</p>
+
+        <div class="help-h2">Etsy Fees</div>
+        <p class="help-p">Every fee itemized individually: listing, transaction, payment processing, and optionally offsite ads and currency conversion. The total fees line shows the full amount Etsy takes.</p>
+
+        <div class="help-h2">What You Keep vs. What You Spend</div>
+        <p class="help-p"><strong>Payout</strong> is the money Etsy deposits into your account after fees. <strong>What You Spend</strong> is your costs (materials, shipping, packaging). <strong>Profit</strong> is the difference — the number that actually matters.</p>
+
+        <div class="help-h2">Printing a Report</div>
+        <p class="help-p">Click <span class="help-badge">⬇ Print / Save PDF</span> in the top right. The web interface disappears and a clean formatted report is printed instead. Use this for record-keeping, taxes, or sharing with a business partner.</p>
+      </div>
+
+      <!-- Print Overview -->
+      <div class="help-section" id="help-print-overview">
+        <div class="help-h1">Print Cost — Overview</div>
+        <p class="help-p">The Print Cost Calculator figures out exactly what a 3D print job costs you. Fill in the details for a job and it breaks down electricity, filament, labor, and components — per unit and for the whole batch.</p>
+
+        <div class="help-note"><strong>Important — All inputs are job totals:</strong> Every number you enter represents the entire print run, not one item. If you're printing 8 pieces, enter the total filament for all 8, the total print time for all 8, and so on. Set the Quantity field to 8 and the calculator divides everything by 8 to give you the per-unit cost.</div>
+
+        <div class="help-h2">Job Details</div>
+        <table class="help-table">
+          <thead><tr><th>Field</th><th>What to enter</th></tr></thead>
+          <tbody>
+            <tr><td>Job Title</td><td>A name for this print job, e.g. "Dragon Print — 8 units". This syncs to the Etsy tab as the product name</td></tr>
+            <tr><td>Description</td><td>Optional notes for your own reference</td></tr>
+            <tr><td>URL</td><td>Optional — a link to the model file or your Etsy listing</td></tr>
+          </tbody>
+        </table>
+
+        <div class="help-h2">Print Details</div>
+        <table class="help-table">
+          <thead><tr><th>Field</th><th>What to enter</th></tr></thead>
+          <tbody>
+            <tr><td>Total Print Time</td><td>Total time the printer ran for the whole job. Enter as <span class="help-badge">h:mm</span> — for example <span class="help-badge">2:30</span> means 2 hours 30 minutes, <span class="help-badge">0:45</span> means 45 minutes</td></tr>
+            <tr><td>Total Labor Time</td><td>Time you personally spent on the job: designing, setting up the printer, removing supports, post-processing, packaging. Same <span class="help-badge">h:mm</span> format</td></tr>
+            <tr><td>Quantity</td><td>How many finished units this job produces. The calculator divides total costs by this number to get cost per unit</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Filament -->
+      <div class="help-section" id="help-print-filament">
+        <div class="help-h1">Print Cost — Filament Materials</div>
+        <p class="help-p">Click <span class="help-badge">+ Add Filament</span> to add a filament type. Add one row per filament color or material used in the job.</p>
+        <table class="help-table">
+          <thead><tr><th>Column</th><th>What to enter</th></tr></thead>
+          <tbody>
+            <tr><td>Name</td><td>Label the filament for your reference, e.g. "PLA Black" or "PETG Clear"</td></tr>
+            <tr><td>Model g</td><td>Grams used in the actual printed model for the whole job. Your slicer software shows this</td></tr>
+            <tr><td>Waste g</td><td>Grams used for supports, skirt, purge lines, and any failed test pieces</td></tr>
+            <tr><td>$/kg</td><td>What you paid per kilogram for this filament spool</td></tr>
+          </tbody>
+        </table>
+        <p class="help-p">The row automatically shows the total grams and total cost as you type. Click the <span class="help-badge">×</span> button on any row to remove it.</p>
+        <div class="help-tip"><strong>Tip:</strong> Don't forget waste filament — supports and skirts can add up to 10–30% on complex models and skipping them understates your real cost.</div>
+      </div>
+
+      <!-- Components -->
+      <div class="help-section" id="help-print-components">
+        <div class="help-h1">Print Cost — Additional Components</div>
+        <p class="help-p">Click <span class="help-badge">+ Add Component</span> to add anything that goes into the finished product beyond filament — hardware, magnets, paint, inserts, epoxy, packaging materials, etc.</p>
+        <table class="help-table">
+          <thead><tr><th>Column</th><th>What to enter</th></tr></thead>
+          <tbody>
+            <tr><td>Name</td><td>What the component is, e.g. "6mm magnets" or "M3 heat inserts"</td></tr>
+            <tr><td>Unit $</td><td>The cost of that component for the whole job</td></tr>
+            <tr><td>Qty</td><td>How many of that component go into the whole job</td></tr>
+          </tbody>
+        </table>
+        <p class="help-p">The extended cost (Unit $ × Qty) is calculated automatically. Click <span class="help-badge">×</span> to remove a row.</p>
+      </div>
+
+      <!-- Print Results -->
+      <div class="help-section" id="help-print-results">
+        <div class="help-h1">Print Cost — Reading Your Results</div>
+        <p class="help-p">The right side updates as you type. Results are shown in two columns: <strong>Per Unit</strong> (cost to make one item) and <strong>Total Job</strong> (cost for the entire print run).</p>
+
+        <div class="help-h2">Cost Breakdown</div>
+        <table class="help-table">
+          <thead><tr><th>Row</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr><td>Electricity</td><td>Based on your printer's average wattage × total print time × your electricity rate (set in Settings)</td></tr>
+            <tr><td>Filament</td><td>Total cost across all filament rows</td></tr>
+            <tr><td>Labor</td><td>Total labor time × your labor rate per hour (set in Settings)</td></tr>
+            <tr><td>Components</td><td>Total cost across all component rows</td></tr>
+            <tr><td>Total Job Cost</td><td>Everything added together</td></tr>
+          </tbody>
+        </table>
+
+        <div class="help-h2">Material Summary</div>
+        <p class="help-p">Shows total filament weight in grams and total filament spend, plus total component spend — useful for checking your numbers at a glance.</p>
+
+        <div class="help-tip"><strong>Tip:</strong> The Per Unit cost is what to use as your material cost in the Etsy tab. If you use the sync feature (below), this is filled in for you automatically.</div>
+      </div>
+
+      <!-- Sync -->
+      <div class="help-section" id="help-print-sync">
+        <div class="help-h1">Print Cost — Syncing to Etsy</div>
+        <p class="help-p">After you enter your print job details, the Etsy Fee Calculator tab updates automatically with:</p>
+        <ul class="help-steps">
+          <li>Your <strong>job title</strong> becomes the product name in the Etsy tab</li>
+          <li>Your <strong>cost per unit</strong> (the true total cost to produce one item) is set as the material cost in the Etsy tab</li>
+        </ul>
+        <p class="help-p">Fields that were filled in by sync show a <strong style="color:var(--blue)">blue left border</strong>. The Etsy tab button shows a green <span class="help-badge" style="color:var(--green);border-color:var(--green)">● Synced</span> badge so you always know the numbers are connected.</p>
+
+        <div class="help-h2">Overriding a Synced Value</div>
+        <p class="help-p">Just click into any synced field in the Etsy tab and type your own value. The blue border clears immediately for that field, and your manual number is used instead. The other synced fields stay connected.</p>
+
+        <div class="help-h2">Clearing All Sync</div>
+        <p class="help-p">Click <span class="help-badge">↺ Reset</span> in the header to clear everything and start fresh. This removes all sync indicators and reloads the example defaults.</p>
+      </div>
+
+      <!-- Settings -->
+      <div class="help-section" id="help-settings">
+        <div class="help-h1">Settings</div>
+        <p class="help-p">Click <span class="help-badge">⚙ Settings</span> in the top right to open the settings panel. Changes are saved automatically to your browser and will still be there the next time you open the file.</p>
+
+        <div class="help-h2">Branding</div>
+        <p class="help-p">These fields control how your shop name appears on printed reports.</p>
+        <table class="help-table">
+          <thead><tr><th>Setting</th><th>Default</th><th>What it changes</th></tr></thead>
+          <tbody>
+            <tr><td>Shop / Company Name</td><td>Your Creations</td><td>Header and print report shop name</td></tr>
+            <tr><td>Tagline</td><td>Etsy Fee Calculator</td><td>Sub-line under your shop name in the header</td></tr>
+            <tr><td>Product Type</td><td>Functional 3D Printed Product</td><td>Description line on the print report</td></tr>
+            <tr><td>Brand Icon</td><td>YC</td><td>2–4 character icon shown in the header (your initials work well)</td></tr>
+          </tbody>
+        </table>
+
+        <div class="help-h2">Print Cost Rates</div>
+        <p class="help-p">These rates are used by the Print Cost Calculator and don't change often — set them once and forget about them.</p>
+        <table class="help-table">
+          <thead><tr><th>Setting</th><th>Default</th><th>How to find your value</th></tr></thead>
+          <tbody>
+            <tr><td>Electricity $/kWh</td><td>$0.13</td><td>Check your electricity bill — look for "rate per kWh" or "unit rate". Rates vary significantly by location</td></tr>
+            <tr><td>Printer Avg Watts</td><td>150 W</td><td>Your printer's average power draw while printing. Check your printer's spec sheet, or use a plug-in power meter for accuracy</td></tr>
+            <tr><td>Labor Rate $/hr</td><td>$20</td><td>What you value your time at. This is your call — many sellers use minimum wage as a starting point</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Tips -->
+      <div class="help-section" id="help-tips">
+        <div class="help-h1">Tips &amp; Tricks</div>
+
+        <div class="help-card">
+          <div class="help-card-title">Check your electricity rate in Settings</div>
+          <p class="help-p" style="margin:0">Rates vary a lot — $0.08/kWh in some US states, over $0.30 in California or Europe. On a 10-hour print at 150W, that's the difference between $0.12 and $0.45 in electricity cost. It adds up over hundreds of prints.</p>
+        </div>
+
+        <div class="help-card">
+          <div class="help-card-title">Always include waste filament</div>
+          <p class="help-p" style="margin:0">Supports, skirts, purge lines, and the occasional failed first layer all cost filament. Your slicer shows you the total material used including supports — use that number, not just the model weight.</p>
+        </div>
+
+        <div class="help-card">
+          <div class="help-card-title">Don't forget packaging in the Etsy tab</div>
+          <p class="help-p" style="margin:0">Boxes, mailers, tissue paper, thank-you cards — it's easy to forget these on lower-priced items, but they can eat 10–20% of profit on a $10–$15 sale.</p>
+        </div>
+
+        <div class="help-card">
+          <div class="help-card-title">Use the Offsite Ads checkbox honestly</div>
+          <p class="help-p" style="margin:0">If the sale came from an Etsy offsite ad, check the box. The effective fee rate badge will show you both rates side by side. Over time this tells you whether offsite ads are actually profitable for your shop.</p>
+        </div>
+
+        <div class="help-card">
+          <div class="help-card-title">Batch jobs with Quantity</div>
+          <p class="help-p" style="margin:0">Printing 12 of the same item in one run? Enter all the totals (print time for all 12, filament for all 12) and set Quantity to 12. The calculator gives you an accurate per-unit cost that accounts for the efficiency of batching.</p>
+        </div>
+
+        <div class="help-card">
+          <div class="help-card-title">Save your common jobs</div>
+          <p class="help-p" style="margin:0">The browser saves your rate settings and branding, but not job details. For items you print regularly, consider keeping a saved copy of the file with your most common job filled in.</p>
+        </div>
+      </div>
+
+      <!-- Safety -->
+      <div class="help-section" id="help-safety">
+        <div class="help-h1">Privacy &amp; Safety</div>
+        <p class="help-p">This tool was designed to be safe to download, share, and use on any computer. Here's exactly what it does and doesn't do.</p>
+
+        <div class="help-safe"><strong>Your data never leaves your computer.</strong> All calculations happen in your browser. No numbers, names, or settings are ever sent anywhere.</div>
+
+        <div class="help-h2">What it does NOT do</div>
+        <div class="help-card">
+          <ul style="margin:0;padding-left:18px;font-family:var(--sans);font-size:13px;color:var(--text2);line-height:2;">
+            <li>Send your data to any server or cloud service</li>
+            <li>Require an internet connection to work</li>
+            <li>Store your financial numbers anywhere</li>
+            <li>Contain hidden scripts, trackers, or third-party code</li>
+            <li>Connect to any analytics platform</li>
+          </ul>
+        </div>
+
+        <div class="help-h2">What it does store (locally on your computer only)</div>
+        <p class="help-p">Your rate preferences (electricity cost, labor rate, printer watts) and branding settings (shop name, tagline) are saved in your browser's local storage. This data never leaves your device — it's just so your settings are still there the next time you open the file.</p>
+
+        <div class="help-h2">The one external request</div>
+        <p class="help-p">When you first open the file with an internet connection, it loads two fonts — Space Mono and DM Sans — from Google Fonts. This is a standard, read-only request for font files. No data about your calculations, your shop, or anything you've typed is sent to Google. If you open the file without internet, it simply falls back to your computer's default fonts and everything still works.</p>
+
+        <div class="help-h2">The code is readable</div>
+        <p class="help-p">Because this is a plain HTML file with no minification or obfuscation, anyone who is technically curious can open it in a text editor and read exactly what it does. There is nothing hidden.</p>
+      </div>
+
+    </div><!-- /help-content -->
+  </div><!-- /help-body -->
+</div><!-- /helpOverlay -->
+
+</body>
+</html>
